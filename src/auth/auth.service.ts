@@ -5,10 +5,14 @@ import { User } from './schemas/user.schema';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dtos/login.dto';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
-  constructor(@InjectModel(User.name) private UserModel: Model<User>) {}
+  constructor(
+    @InjectModel(User.name) private UserModel: Model<User>,
+    private jwtService: JwtService
+  ) {}
 
   async signup(signupData: SignUpDto) {
     const {email, password, name } = signupData;
@@ -50,9 +54,17 @@ export class AuthService {
     }
 
     //TODO: JWT
-
+    this.jwtService.verify
 
     return "Successfully logged in"
   }
-  
+
+  async generateUserTokens(userId) {
+    const accessToken = this.jwtService.sign({ userId }, {expiresIn: '1h'});
+
+    return {
+      accessToken,
+    };
+  }
+
 }
