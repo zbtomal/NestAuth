@@ -54,9 +54,7 @@ export class AuthService {
     }
 
     //TODO: JWT
-    this.jwtService.verify
-
-    return "Successfully logged in"
+    return this.generateUserTokens(user._id)
   }
 
   async generateUserTokens(userId) {
