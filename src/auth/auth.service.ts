@@ -8,6 +8,7 @@ import { LoginDto } from './dtos/login.dto';
 import { JwtService } from '@nestjs/jwt';
 import { RefreshToken } from './schemas/refresh-token.schema';
 import { v4 as uuidv4 } from 'uuid';
+import { RefreshTokenDto } from './dtos/refresh-token.dto';
 
 
 @Injectable()
@@ -58,12 +59,18 @@ export class AuthService {
     }
 
     //TODO: JWT
-    return this.generateUserTokens(user._id)
+    const token = await this.generateUserTokens(user._id)
+    return {
+      ...token,
+      userId: user._id,
+    }
   }
 
   async generateUserTokens(userId) {
     const accessToken = this.jwtService.sign({ userId }, {expiresIn: '1h'});
     const refreshToken = uuidv4()
+
+    await this.storeRefreshToken(refreshToken, userId)
     return {
       accessToken,
       refreshToken,
@@ -72,7 +79,20 @@ export class AuthService {
 
   async storeRefreshToken(token: string, userId: string) {
     const expiryDate = new Date();
-    expiryDate.setDate(expiryDate.getDate() + 3)
+    expiryDate.setDate(expiryDate.getDate() + 3) 
     await this.RefreshTokenModel.create({ token, userId, expiryDate })
+  }
+  
+  async refreshTokens(refreshToken: string) {
+    const token = await this.RefreshTokenModel.findOneAndDelete({
+      token: refreshToken,
+      expiryDate: { $gte: new Date() },
+    })
+
+    if (!token) {
+      throw new UnauthorizedException()
+    }
+
+    return this.generateUserTokens(token.userId)
   }
 }

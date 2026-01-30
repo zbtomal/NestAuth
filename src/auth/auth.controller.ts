@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { AuthService } from './auth.service';
 import { SignUpDto } from './dtos/signup.dto';
 import { LoginDto } from './dtos/login.dto';
+import { RefreshTokenDto } from './dtos/refresh-token.dto'
 
 
 @Controller('auth')
@@ -21,5 +22,8 @@ export class AuthController {
   }
 
   // POST Refresh token
-  
+  @Post('refresh')
+  async refreshTokens(@Body() refreshTokenDto: RefreshTokenDto){
+    return this.authService.refreshTokens(refreshTokenDto.refreshToken);
+  }
 } 
