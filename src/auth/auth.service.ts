@@ -119,5 +119,6 @@ export class AuthService {
     const newPass = await bcrypt.hash(newPassword, 10)
     user.password = newPass;
     await user.save();
+    return "Password has been successfully updated!"
   }
 }
