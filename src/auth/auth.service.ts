@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { RefreshToken } from './schemas/refresh-token.schema';
 import { v4 as uuidv4 } from 'uuid';
 import { nanoid } from 'nanoid';
+import { ResetToken } from './schemas/reset-token.schema';
 
 
 
@@ -17,6 +18,7 @@ export class AuthService {
   constructor(
     @InjectModel(User.name) private UserModel: Model<User>,
     @InjectModel(RefreshToken.name) private RefreshTokenModel: Model<RefreshToken>,
+    @InjectModel(ResetToken.name) private ResetTokenModel: Model<ResetToken>, 
     private jwtService: JwtService
   ) {}
 
@@ -128,6 +130,12 @@ export class AuthService {
     if (user) {
       // generate password reset link
       const resetToken = nanoid(64);
+      const expiryDate = new Date();
+      await this.ResetTokenModel.create({
+          token: resetToken,
+          userId: user._id,
+          expiryDate: expiryDate.setHours(expiryDate.getHours() + 1)
+        });
       // send the link to the user via email (nodmailer)
     }
     return {message: "A reset link has been sent the email address. Please check the inbox."}
