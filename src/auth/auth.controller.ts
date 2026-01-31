@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Put } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignUpDto } from './dtos/signup.dto';
 import { LoginDto } from './dtos/login.dto';
 import { RefreshTokenDto } from './dtos/refresh-token.dto'
+import { ChangePasswordDto } from './dtos/change-password.dto';
 
 
 @Controller('auth')
@@ -27,8 +28,11 @@ export class AuthController {
     return this.authService.refreshTokens(refreshTokenDto.refreshToken);
   }
 
-  //TODO: POST Change password
+  //TODO: PUT Change password
+  @Put()
+  async changePassword(@Body() changePasswordDto: ChangePasswordDto) {
 
+  } 
   //TODO: Forgot Password
 
   // TODO: Reset Password
