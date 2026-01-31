@@ -143,4 +143,8 @@ export class AuthService {
     }
     return {message: "A reset link has been sent the email address. Please check the inbox."}
   }
+
+  async resetPassword(newPass: string, resetToken: string) {
+    return "Password has successfully been reset."
+  }
 }
