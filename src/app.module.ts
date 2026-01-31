@@ -20,7 +20,18 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       }),
       inject: [ConfigService],
     }),
-    JwtModule.register({ global: true, secret: '123'}),
+
+    // 3. JWT Module Async vabe setup (Global true shoho)
+    JwtModule.registerAsync({
+      global: true,
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        secret: configService.get<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '1d' }, // Optional: Token expiry time
+      }),
+      inject: [ConfigService],
+    }),
+
     AuthModule],
   controllers: [AppController],
   providers: [AppService],
