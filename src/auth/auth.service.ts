@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { SignUpDto } from './dtos/signup.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { User } from './schemas/user.schema';
@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { RefreshToken } from './schemas/refresh-token.schema';
 import { v4 as uuidv4 } from 'uuid';
 import { RefreshTokenDto } from './dtos/refresh-token.dto';
+import { NotFoundError } from 'rxjs';
 
 
 @Injectable()
@@ -103,6 +104,20 @@ export class AuthService {
   }
 
   async changePassword(userId: string, oldPassword: string, newPassword: string) {
+    // find the user 
+    const user = await this.UserModel.findById(userId)
+    if (!user) {
+      throw new NotFoundException("User not found");
+    }
 
+    // compare the old password with the one in DB
+    const passwordMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!passwordMatch) {
+      throw new UnauthorizedException("Password didn't match. Try again");
+    }
+
+    const newPass = await bcrypt.hash(newPassword, 10)
+    user.password = newPass;
+    await user.save();
   }
 }
