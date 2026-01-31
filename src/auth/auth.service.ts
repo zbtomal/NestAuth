@@ -101,4 +101,8 @@ export class AuthService {
 
     return this.generateUserTokens(token.userId)
   }
+
+  async changePassword(userId: string, oldPassword: string, newPassword: string) {
+
+  }
 }

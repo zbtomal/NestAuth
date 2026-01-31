@@ -6,5 +6,5 @@ export class ChangePasswordDto {
     oldPassword: string;
 
     @IsString()
-    newPassWord: string;
+    newPassword: string;
 }
