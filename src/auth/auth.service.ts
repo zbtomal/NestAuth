@@ -10,6 +10,7 @@ import { RefreshToken } from './schemas/refresh-token.schema';
 import { v4 as uuidv4 } from 'uuid';
 import { nanoid } from 'nanoid';
 import { ResetToken } from './schemas/reset-token.schema';
+import { MailService } from 'src/services/mail.service';
 
 
 
@@ -19,7 +20,8 @@ export class AuthService {
     @InjectModel(User.name) private UserModel: Model<User>,
     @InjectModel(RefreshToken.name) private RefreshTokenModel: Model<RefreshToken>,
     @InjectModel(ResetToken.name) private ResetTokenModel: Model<ResetToken>, 
-    private jwtService: JwtService
+    private jwtService: JwtService,
+    private mailService: MailService,
   ) {}
 
   async signup(signupData: SignUpDto) {
@@ -136,7 +138,8 @@ export class AuthService {
           userId: user._id,
           expiryDate: expiryDate.setHours(expiryDate.getHours() + 1)
         });
-      // send the link to the user via email (nodmailer)
+      // send the link to the user via email (nodemailer)
+      this.mailService.sendPasswordRequestEmail(email, resetToken)
     }
     return {message: "A reset link has been sent the email address. Please check the inbox."}
   }
