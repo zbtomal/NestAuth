@@ -2,14 +2,14 @@ import { BadRequestException, Injectable, NotFoundException, UnauthorizedExcepti
 import { SignUpDto } from './dtos/signup.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { User } from './schemas/user.schema';
-import { Model, set } from 'mongoose';
+import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dtos/login.dto';
 import { JwtService } from '@nestjs/jwt';
 import { RefreshToken } from './schemas/refresh-token.schema';
 import { v4 as uuidv4 } from 'uuid';
-import { RefreshTokenDto } from './dtos/refresh-token.dto';
-import { NotFoundError } from 'rxjs';
+import { nanoid } from 'nanoid';
+
 
 
 @Injectable()
@@ -120,5 +120,16 @@ export class AuthService {
     user.password = newPass;
     await user.save();
     return "Password has been successfully updated!"
+  }
+
+  async forgotPassword(email: string) {
+    // find the user by email
+    const user = await this.UserModel.findOne({email})
+    if (user) {
+      // generate password reset link
+      const resetToken = nanoid(64);
+      // send the link to the user via email (nodmailer)
+    }
+    return {message: "A reset link has been sent the email address. Please check the inbox."}
   }
 }

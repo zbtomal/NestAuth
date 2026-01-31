@@ -5,6 +5,7 @@ import { LoginDto } from './dtos/login.dto';
 import { RefreshTokenDto } from './dtos/refresh-token.dto'
 import { ChangePasswordDto } from './dtos/change-password.dto';
 import { AuthGuard } from 'src/guards/auth.guard';
+import { ForgotPasswordDto } from './dtos/forgot-password.dto';
 
 
 @Controller('auth')
@@ -39,7 +40,12 @@ export class AuthController {
       changePasswordDto.newPassword,
     )
   } 
+
   //TODO: Forgot Password
+  @Post('forgot-password')
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    return this.authService.forgotPassword(forgotPasswordDto.email);
+  }
 
   // TODO: Reset Password
 } 
