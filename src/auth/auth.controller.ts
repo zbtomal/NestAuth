@@ -26,4 +26,10 @@ export class AuthController {
   async refreshTokens(@Body() refreshTokenDto: RefreshTokenDto){
     return this.authService.refreshTokens(refreshTokenDto.refreshToken);
   }
+
+  //TODO: POST Change password
+
+  //TODO: Forgot Password
+
+  // TODO: Reset Password
 } 
