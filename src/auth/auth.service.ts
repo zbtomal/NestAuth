@@ -147,6 +147,35 @@ export class AuthService {
   async resetPassword(newPass: string, resetToken: string) {
     return "Password has successfully been reset."
   }
+
+  async googleLogin(req) {
+    if (!req.user) {
+      return 'No user from google';
+    }
+
+    const { email, firstName, lastName } = req.user;
+    
+    // check if the user exists
+    let user = await this.UserModel.findOne({ email });
+
+    if (!user) {
+      // create new user
+      user = await this.UserModel.create({
+        email,
+        name: `${firstName} ${lastName}`,
+        // password not required
+      });
+    }
+
+    // if the user exists or created, a token is generated
+    const token = await this.generateUserTokens(user._id);
+    return {
+      message: 'User Info from Google',
+      user: req.user,
+      ...token,
+      userId: user._id
+    };
+  }
 }
 
 
