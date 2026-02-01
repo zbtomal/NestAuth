@@ -10,8 +10,9 @@ import { GoogleStrategy } from './utils/google.strategy';
 import { PassportModule } from '@nestjs/passport';
 
 @Module({
-  imports: [PassportModule.register({ defaultStrategy: 'jwt' }),
-    
+  imports: [
+    PassportModule.register({ defaultStrategy: 'jwt' }),
+
     MongooseModule.forFeature([
     {
       name: User.name,

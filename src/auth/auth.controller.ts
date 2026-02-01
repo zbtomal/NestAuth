@@ -1,13 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Put, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignUpDto } from './dtos/signup.dto';
 import { LoginDto } from './dtos/login.dto';
 import { RefreshTokenDto } from './dtos/refresh-token.dto'
 import { ChangePasswordDto } from './dtos/change-password.dto';
-import { AuthGuard } from 'src/guards/auth.guard';
-import { GoogleAuthGuard } from 'src/guards/google.guard';
 import { ForgotPasswordDto } from './dtos/forgot-password.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
+
+
+import { AuthGuard } from 'src/guards/auth.guard'; 
+
+import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
 
 
 @Controller('auth')
@@ -55,13 +58,14 @@ export class AuthController {
     return this.authService.resetPassword(resetPassDto.newPassword, resetPassDto.resetToken);
   }
 
-  // TODO: Auth with google
+
+
   @Get('google')
-  @UseGuards(GoogleAuthGuard)
+  @UseGuards(PassportAuthGuard('google'))
   async googleAuth(@Req() req) {}
 
   @Get('google/redirect')
-  @UseGuards(GoogleAuthGuard)
+  @UseGuards(PassportAuthGuard('google'))
   async googleAuthRedirect(@Req() req) {
     return this.authService.googleLogin(req);
   }
