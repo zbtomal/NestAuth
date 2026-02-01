@@ -5,6 +5,7 @@ import { LoginDto } from './dtos/login.dto';
 import { RefreshTokenDto } from './dtos/refresh-token.dto'
 import { ChangePasswordDto } from './dtos/change-password.dto';
 import { AuthGuard } from 'src/guards/auth.guard';
+import { GoogleAuthGuard } from 'src/guards/google.guard';
 import { ForgotPasswordDto } from './dtos/forgot-password.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
 
@@ -52,5 +53,16 @@ export class AuthController {
   @Put('reset-password')
   async resetPassword(@Body() resetPassDto: ResetPasswordDto) {
     return this.authService.resetPassword(resetPassDto.newPassword, resetPassDto.resetToken);
+  }
+
+  // TODO: Auth with google
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuth(@Req() req) {}
+
+  @Get('google/redirect')
+  @UseGuards(GoogleAuthGuard)
+  async googleAuthRedirect(@Req() req) {
+    return this.authService.googleLogin(req);
   }
 } 

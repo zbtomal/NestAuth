@@ -6,9 +6,13 @@ import { User, UserSchema } from './schemas/user.schema';
 import { RefreshToken, RefreshTokenSchema } from './schemas/refresh-token.schema';
 import { ResetToken, ResetTokenSchema } from './schemas/reset-token.schema';
 import { MailService } from 'src/services/mail.service';
+import { GoogleStrategy } from './utils/google.strategy';
+import { PassportModule } from '@nestjs/passport';
 
 @Module({
-  imports: [MongooseModule.forFeature([
+  imports: [PassportModule.register({ defaultStrategy: 'jwt' }),
+    
+    MongooseModule.forFeature([
     {
       name: User.name,
       schema: UserSchema
@@ -23,6 +27,6 @@ import { MailService } from 'src/services/mail.service';
     }
   ])],
   controllers: [AuthController],
-  providers: [AuthService, MailService], 
+  providers: [AuthService, MailService, GoogleStrategy], 
 })
 export class AuthModule {}
